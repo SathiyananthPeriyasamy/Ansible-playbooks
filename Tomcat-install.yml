@@ -1,0 +1,38 @@
+---
+- name: installing tomcat in tomcat machine
+  hosts: node-2
+  become: true
+  tasks:
+    - name: install tomcat and related packages
+      apt:
+        name: 
+          - tomcat10
+          - tomcat10-admin
+          - tomcat10-docs      # Added to fix the /docs/ 404 error
+          - tomcat10-examples  # Optional, but helpful
+        state: present
+        update_cache: yes      # Always a good practice before installing
+
+    - name: start and enable tomcat
+      service:
+        name: tomcat10
+        state: started
+        enabled: yes
+
+- name: installing docker and maven in slave machine
+  hosts: node-2
+  become: true
+  tasks:
+    - name: install docker and maven
+      apt:
+        name: 
+          - docker.io
+          - maven
+        state: present
+        update_cache: yes
+
+    - name: start and enable docker
+      service:
+        name: docker
+        state: started
+        enabled: yes

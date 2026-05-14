@@ -1,0 +1,25 @@
+---
+- name: Fix Tomcat Users Configuration
+  hosts: node-2
+  become: true
+
+  tasks:
+    - name: Update tomcat-users.xml with split roles
+      blockinfile:
+        path: /etc/tomcat10/tomcat-users.xml
+        insertbefore: "</tomcat-users>"
+        marker: "<!-- {mark} ANSIBLE MANAGED BLOCK -->"
+        block: |
+          <role rolename="manager-gui"/>
+          <role rolename="manager-script"/>
+          <role rolename="admin-gui"/>
+          <role rolename="admin-script"/>
+          <!-- Human user for browser access -->
+          <user username="admin" password="admin123" roles="manager-gui,admin-gui"/>
+          <!-- Service account for Jenkins pipeline deployments -->
+          <user username="jenkins_deploy" password="deploy123" roles="manager-script,admin-script"/>
+
+    - name: Restart Tomcat to apply changes
+      service:
+        name: tomcat10
+        state: restarted

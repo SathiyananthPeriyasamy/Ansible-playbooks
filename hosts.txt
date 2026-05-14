@@ -1,0 +1,11 @@
+vi hosts
+	
+	[node1]
+        node-1 <private-IP>
+              
+	 [node2]
+         node-2<private-IP>
+
+         [dev:children]
+          node1
+          node2
